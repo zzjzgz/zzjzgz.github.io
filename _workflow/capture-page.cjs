@@ -87,7 +87,8 @@ const server = http.createServer((req, res) => {
     page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
 
     await page.goto(BASE, { waitUntil: "domcontentloaded" });
-    await page.locator(".hero-art img").waitFor({ state: "visible", timeout: 15000 });
+    // 站点已换成 wipe 轮播：首图是 #viewBase，旧 .hero-art img 选择器已不存在
+    await page.locator("#viewBase").waitFor({ state: "visible", timeout: 15000 });
     await page.waitForTimeout(700);
 
     const images = await page.evaluate(() =>
@@ -102,19 +103,16 @@ const server = http.createServer((req, res) => {
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
     }));
 
-    // 交互冒烟：点「趋势」后，第 2 张图应成为 active
-    await page.locator('#viewSeg button[data-view="1"]').click();
-    await page.waitForTimeout(320);
-    const switchOk = await page.evaluate(() => {
-      const imgs = document.querySelectorAll("#viewStage img");
-      return {
-        activeIndex: Array.from(imgs).findIndex((i) => i.classList.contains("is-active")),
-        segIndex: Number(document.getElementById("viewSeg").getAttribute("data-active")),
-        caption: document.getElementById("viewCap").textContent.slice(0, 12),
-      };
-    });
-    await page.locator('#viewSeg button[data-view="0"]').click();
-    await page.waitForTimeout(320);
+    // 交互冒烟：点第 2 个圆点后，视图名应从「今天」变「趋势」
+    await page.locator('#viewDots .dot').nth(1).click();
+    await page.waitForTimeout(1200);
+    const switchOk = await page.evaluate(() => ({
+      activeIndex: Array.from(document.querySelectorAll("#viewDots .dot"))
+        .findIndex((d) => d.getAttribute("aria-current") === "true"),
+      caption: document.getElementById("viewName").textContent.trim(),
+    }));
+    await page.locator('#viewDots .dot').nth(0).click();
+    await page.waitForTimeout(1200);
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(220);
@@ -122,7 +120,6 @@ const server = http.createServer((req, res) => {
     await page.screenshot({ path: file, fullPage: true });
     if (w === 1440) {
       await page.screenshot({ path: path.join(SHOT_DIR, "hero-1440x900.png"), fullPage: false });
-      await page.locator("#friends").screenshot({ path: path.join(SHOT_DIR, "friends-1440x900.png") });
     }
     const bytes = fs.statSync(file).size;
 
@@ -137,7 +134,7 @@ const server = http.createServer((req, res) => {
       pageErrors: errors,
     };
     report.push(entry);
-    console.log(`${w}x${h}: ${bytes} bytes · 横向溢出 ${overflow.overflow} · 图片 ${entry.imagesLoaded}/${entry.imagesTotal} · 切换 ${switchOk.segIndex}/${switchOk.activeIndex} · error ${errors.length}`);
+    console.log(`${w}x${h}: ${bytes} bytes · 横向溢出 ${overflow.overflow} · 图片 ${entry.imagesLoaded}/${entry.imagesTotal} · 切换 ${switchOk.activeIndex}/${switchOk.caption} · error ${errors.length}`);
     await page.close();
   }
 

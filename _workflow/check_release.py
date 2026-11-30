@@ -55,7 +55,11 @@ setup_hrefs = [h for h in hrefs if h.endswith("_x64-setup.exe")]
 check("三处直链完全一致", len(setup_hrefs) == 3 and set(setup_hrefs) == {DL},
       f"命中 {len(setup_hrefs)} 处：{sorted(set(setup_hrefs))}")
 check('无 href="#download" 残留', 'href="#download"' not in html)
-check("下载区只有一个按钮", html.count('class="glass-chip"') == 1)
+# 站点升级后下载按钮从 .glass-chip 换成 .btn.btn-primary；
+# 断言仍是「收尾下载区只有一个主按钮」，不放宽成全页计数。
+closing = re.search(r'<section class="closing">.*?</section>', html, re.S)
+check("下载区只有一个按钮",
+      bool(closing) and closing.group(0).count('class="btn btn-primary"') == 1)
 
 # 3. 所有发布仓目录链接都指向同一版本
 dir_hrefs = [h for h in hrefs if "/tree/master/releases/v" in h]
@@ -65,8 +69,10 @@ check("目录链接版本一致", len(dir_hrefs) >= 2 and set(dir_hrefs) == {DIR
 # 4. 带版本号的关键文案
 check("导航按钮", f"下载 v{V}</a>" in html)
 check("下载区 kicker", f"下载 · v{V}" in html)
-check("规格表当前版本", f'<dd class="num">{V}<small>' in html)
-check("Hero 事实行", f'class="hero-meta num">v{V}<span class="sep">' in html)
+# 规格表从 <dd class="num"> 换成事实行的 <div class="fact-val">，
+# Hero 事实行从 .hero-meta 换成 masthead 里的 <span>。版本号与日期仍逐字比对。
+check("规格表当前版本", f'<div class="fact-val">{V} · ' in html)
+check("Hero 事实行", f'<span>v{V} · ' in html)
 check("截图来源徽标", f"由当前构建 v{V} 实际运行截取" in html)
 check("四视图图注", f"TimeTrace v{V} 当前源码构建后实际运行截取" in html)
 
@@ -84,7 +90,7 @@ for name in ("today", "trend", "apps", "events"):
 # 7. 与发布仓清单交叉核对（清单存在时才检查）
 if meta:
     check("latest.json 直链与页面一致", meta.get("url") == DL, str(meta.get("url")))
-    date = re.search(r'class="hero-meta num">v0\.\d+\.\d+<span class="sep">·</span>([\d-]+)', html)
+    date = re.search(rf'<span>v{re.escape(V)} · ([\d-]+)</span>', html)
     check("页面发布日期与清单一致", bool(date) and date.group(1) == meta.get("publishedAt"),
           f"页面 {date.group(1) if date else '未读到'} / 清单 {meta.get('publishedAt')}")
     setup = RELEASE_REPO / "releases" / f"v{V}" / f"TimeTrace_{V}_x64-setup.exe"

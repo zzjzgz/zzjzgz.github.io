@@ -1,58 +1,55 @@
 {
-  "capturedAt": "2026-11-26T16:47:16.605Z",
+  "capturedAt": "2026-11-30T06:07:05.425Z",
   "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "report": [
     {
       "viewport": "1366x768",
       "file": "1366x768.png",
-      "bytes": 1016278,
+      "bytes": 534440,
       "overflow": {
         "scrollWidth": 1366,
         "innerWidth": 1366,
         "overflow": false
       },
-      "imagesLoaded": 6,
-      "imagesTotal": 6,
+      "imagesLoaded": 4,
+      "imagesTotal": 4,
       "switch": {
         "activeIndex": 1,
-        "segIndex": 1,
-        "caption": "趋势：日 / 周 / 月"
+        "caption": "趋势"
       },
       "pageErrors": []
     },
     {
       "viewport": "1440x900",
       "file": "1440x900.png",
-      "bytes": 1023915,
+      "bytes": 545354,
       "overflow": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": false
       },
-      "imagesLoaded": 6,
-      "imagesTotal": 6,
+      "imagesLoaded": 4,
+      "imagesTotal": 4,
       "switch": {
         "activeIndex": 1,
-        "segIndex": 1,
-        "caption": "趋势：日 / 周 / 月"
+        "caption": "趋势"
       },
       "pageErrors": []
     },
     {
       "viewport": "1920x1080",
       "file": "1920x1080.png",
-      "bytes": 1048443,
+      "bytes": 548567,
       "overflow": {
         "scrollWidth": 1920,
         "innerWidth": 1920,
         "overflow": false
       },
-      "imagesLoaded": 6,
-      "imagesTotal": 6,
+      "imagesLoaded": 4,
+      "imagesTotal": 4,
       "switch": {
         "activeIndex": 1,
-        "segIndex": 1,
-        "caption": "趋势：日 / 周 / 月"
+        "caption": "趋势"
       },
       "pageErrors": []
     }
