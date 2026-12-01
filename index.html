@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="TimeTrace · 一刻 —— 本地优先的 Windows 应用使用时长统计工具。记录只写本机，无账号、无遥测、完全免费。">
-<meta name="theme-color" content="#ffffff">
+<meta name="description" content="TimeTrace · 一刻 —— 本地优先的 Windows 使用时长记录。无账号，无遥测，数据只写在这台电脑。">
+<meta name="theme-color" content="#f5f5f7">
 <link rel="icon" href="data:,">
 <title>TimeTrace · 一刻</title>
 <style>
@@ -16,743 +16,772 @@
   font-display:swap;
 }
 :root{
+  /* 色：90% 中性灰阶 + 单一强调色 */
   --ink:#181818;
   --muted:#6A6A6A;
-  --line:rgba(0,0,0,.10);
-  --line-strong:rgba(0,0,0,.18);
-  --accent:#0A66C2;
-  --bg:#ffffff;
-  --surface:#fafafa;
-  --font:Geist,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  --mono:Geist,ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  --r-sm:8px;
-  --r-pill:24px;
-  --r-lg:32px;
-  --ease:cubic-bezier(.16,1,.3,1);
+  --line:rgba(0,0,0,.08);
+  --line-2:rgba(0,0,0,.16);
+  --bg:#F5F5F7;
+  --surface:#FFFFFF;
+  --hover:#FAFAFA;
+  --track:#E8E8ED;
+  --accent:#0071E3;
+  --invert:#131313;
+
+  /* 字 */
+  --font:Geist,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:Geist,ui-monospace,"SF Mono",Consolas,monospace;
+  --fs-display:clamp(40px,7.2vw,96px);
+  --fs-h2:clamp(28px,3.6vw,44px);
+  --fs-body:16px;
+  --fs-sm:14px;
+  --fs-label:12px;
+
+  /* 间距：4px 整数倍 */
   --max:1080px;
   --pad:24px;
+  --sec:clamp(80px,10vw,128px);
+
+  /* 圆角：8–40px */
+  --r-s:8px;
+  --r-m:12px;
+  --r-l:20px;
+  --r-xl:28px;
+
+  /* 动效：四档 + 具名曲线 */
+  --dur-1:120ms;
+  --dur-2:180ms;
+  --dur-3:280ms;
+  --dur-4:420ms;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --ease-quart:cubic-bezier(.25,1,.5,1);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
   font-family:var(--font);
-  font-size:16px;
+  font-size:var(--fs-body);
   font-weight:400;
-  line-height:1.6;
+  line-height:1.85;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:rgba(0,0,0,.06);
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
 }
-img{max-width:100%;display:block}
-a{color:var(--accent);text-decoration:none}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:var(--r-sm)}
-h1,h2,h3,p,figure{margin:0}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;touch-action:manipulation}
+h1,h2,h3,p{margin:0}
+svg{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-s)}
+::selection{background:var(--ink);color:#fff}
 
-/* 报头行：发丝线 + 三项小字 */
-.masthead{border-bottom:1px solid var(--line)}
-.masthead-in{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:16px;
-  min-height:72px;
-  flex-wrap:wrap;
-}
-.brand{
-  display:inline-flex;
-  align-items:center;
-  gap:12px;
-  font-size:16px;
-  font-weight:700;
-  letter-spacing:-.01em;
-  color:var(--ink);
-}
-.brand svg{width:24px;height:24px;flex:none;color:var(--ink)}
-.brand .cn{font-weight:400;color:var(--muted)}
-.masthead-meta{
-  display:flex;
-  align-items:center;
-  gap:32px;
-  font-size:12px;
-  font-weight:500;
+.wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
+.mono{
+  font-family:var(--mono);
+  font-size:var(--fs-label);
+  line-height:1.6;
   letter-spacing:.08em;
-  text-transform:uppercase;
   color:var(--muted);
+  font-variant-numeric:tabular-nums;
 }
+.skip{
+  position:fixed;top:8px;left:8px;z-index:100;
+  padding:12px 20px;border-radius:var(--r-s);
+  background:var(--ink);color:#fff;font-size:var(--fs-sm);
+  transform:translateY(-160%);
+}
+.skip:focus{transform:none}
 
-/* 主张区 */
-.hero{padding:clamp(96px,12vw,160px) 0 clamp(72px,9vw,112px)}
-.hero h1{
-  max-width:880px;
-  font-size:clamp(44px,7vw,76px);
-  font-weight:700;
-  letter-spacing:-.045em;
-  line-height:1.08;
+/* ---------- 报头导航 ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;
+  border-bottom:1px solid transparent;
+  transition:background-color var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out);
 }
-.deck{
-  max-width:640px;
-  margin-top:32px;
-  font-size:clamp(18px,2.2vw,22px);
-  font-weight:400;
-  line-height:1.7;
-  color:var(--muted);
+.nav-in{
+  max-width:var(--max);margin-inline:auto;padding-inline:var(--pad);
+  height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px;
 }
-.actions{
-  display:flex;
-  align-items:center;
-  gap:24px;
-  flex-wrap:wrap;
-  margin-top:48px;
+.nav.is-scrolled{
+  background:rgba(245,245,247,.78);
+  border-bottom-color:var(--line);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  backdrop-filter:saturate(180%) blur(20px);
 }
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand svg{width:18px;height:18px;color:var(--ink)}
+.brand b{font-size:var(--fs-sm);font-weight:600;letter-spacing:.1em}
+.brand span{font-size:13px;color:var(--muted);letter-spacing:.04em}
+.nav-links{display:flex;gap:4px}
+.nav-links a{
+  display:inline-flex;align-items:center;height:44px;padding:0 12px;
+  border-radius:var(--r-s);font-size:var(--fs-sm);color:var(--muted);
+  transition:color var(--dur-1) var(--ease-out);
+}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-right .mono{letter-spacing:.06em}
+
+/* ---------- 按钮与链接 ---------- */
 .btn{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:12px;
-  min-height:52px;
-  padding:12px 28px;
-  border-radius:var(--r-sm);
-  font-size:16px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:48px;padding:0 24px;border-radius:var(--r-m);
+  background:var(--ink);color:#fff;
+  font-size:15px;font-weight:500;white-space:nowrap;
+  transition:background-color var(--dur-2) var(--ease-out),transform var(--dur-1) var(--ease-out);
+}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px}
+.btn-sm{height:40px;padding:0 16px;font-size:var(--fs-sm);position:relative}
+.btn-sm::before{content:"";position:absolute;inset:-2px 0}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-light{background:#fff;color:var(--invert)}
+.btn-light:active{transform:scale(.97)}
+
+.link{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:var(--fs-sm);color:var(--muted);min-height:44px;
+  transition:color var(--dur-1) var(--ease-out);
+}
+.link svg{width:18px;height:18px;transition:transform var(--dur-2) var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .nav-links a:hover{color:var(--ink)}
+  .btn:hover{background:#000}
+  .btn-accent:hover{background:#0077ED}
+  .btn-light:hover{background:#F5F5F7}
+  .link:hover{color:var(--ink)}
+  .link:hover svg{transform:translateX(2px)}
+  .link-up:hover svg{transform:translateY(-2px)}
+}
+
+/* ---------- Hero 报头 ---------- */
+.hero{padding:clamp(96px,11vw,152px) 0 var(--sec)}
+.hero-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 40px;
+  padding-bottom:20px;border-bottom:1px solid var(--line);
+}
+.hero-meta .now{
+  margin-left:auto;display:inline-flex;align-items:center;gap:8px;
+  letter-spacing:.06em;
+}
+.hero-meta .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.hero-meta .now b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+h1{
+  margin-top:56px;
+  font-size:var(--fs-display);
+  line-height:1.04;
+  letter-spacing:-.035em;
   font-weight:600;
-  white-space:nowrap;
+  text-wrap:balance;
 }
-.btn svg{width:24px;height:24px;flex:none}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-quiet{border:1px solid var(--line-strong);color:var(--ink);background:transparent}
-.link-quiet{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  min-height:44px;
-  font-size:16px;
-  font-weight:500;
+.deck{margin-top:32px;max-width:560px;color:var(--muted);line-height:1.85;text-wrap:pretty}
+.hero-cta{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:40px}
+.hero-cta .note{margin-left:auto;letter-spacing:.04em}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
+  margin-top:64px;padding-top:32px;border-top:1px solid var(--line);
 }
-.link-quiet svg{width:24px;height:24px;flex:none;color:var(--muted)}
-/* 导航下载：与 masthead 同一行，轻描边即可，不抢 hero 主按钮 */
-.masthead-dl{
-  display:inline-flex;align-items:center;min-height:40px;padding:0 16px;
-  border:1px solid var(--line-strong);border-radius:999px;
-  font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;
+.stat b{
+  display:block;font-size:40px;line-height:1.1;font-weight:600;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums;
 }
-.masthead-dl:hover{border-color:var(--accent);color:var(--accent)}
-.note{margin-top:24px;font-size:14px;color:var(--muted)}
+.stat span{display:block;margin-top:8px}
 
-/* 三栏 standfirst：发丝线 + 列间竖线 */
-.standfirst{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.standfirst-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
+/* ---------- 区段头 ---------- */
+.section{padding-bottom:var(--sec)}
+main>section[id],#download{scroll-margin-top:80px}
+.sec-head{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;
+  padding-top:20px;border-top:1px solid var(--line);margin-bottom:40px;
 }
-.standfirst-item{
-  padding:48px 40px;
-  min-width:0;
+.sec-head h2{
+  font-size:var(--fs-h2);line-height:1.16;letter-spacing:-.03em;font-weight:600;
+  text-wrap:balance;
 }
-.standfirst-item + .standfirst-item{border-left:1px solid var(--line)}
-.standfirst-item:first-child{padding-left:0}
-.standfirst-item:last-child{padding-right:0}
-.standfirst-num{
-  font-size:12px;
-  font-weight:500;
-  letter-spacing:.12em;
+.sec-head .idx{display:inline-block;margin-right:20px;letter-spacing:.1em;font-weight:400}
+
+/* ---------- 01 一天 ---------- */
+.day-top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.day-total{display:flex;align-items:baseline;gap:8px}
+.day-total .n{
+  font-size:clamp(56px,9.6vw,128px);line-height:.86;font-weight:600;
+  letter-spacing:-.045em;font-variant-numeric:tabular-nums;
+}
+.day-total .u{
+  font-size:clamp(13px,1.3vw,18px);line-height:1.6;letter-spacing:0;
   color:var(--muted);
 }
-.standfirst-item h2{
-  margin-top:20px;
-  font-size:18px;
-  font-weight:700;
-  letter-spacing:-.01em;
+.day-meta{padding-bottom:12px;letter-spacing:.04em;text-align:right}
+.chart{margin-top:48px}
+.bars{
+  display:grid;grid-template-columns:repeat(24,1fr);gap:4px;
+  height:176px;align-items:end;border-bottom:1px solid var(--line);
 }
-.standfirst-item p{
-  margin-top:12px;
-  font-size:14px;
-  font-weight:400;
-  line-height:1.8;
-  color:var(--muted);
+.bar{position:relative;display:flex;align-items:flex-end;height:100%}
+.bar i{
+  display:block;width:100%;height:var(--h);background:var(--ink);border-radius:0;
+  transition:opacity var(--dur-1) var(--ease-out);
+}
+.bar.is-empty i{height:2px;background:var(--track)}
+.bar span{
+  position:absolute;bottom:calc(var(--h) + 12px);left:50%;
+  padding:4px 8px;border-radius:var(--r-s);
+  background:var(--ink);color:#fff;white-space:nowrap;
+  font-family:var(--mono);font-size:11px;line-height:1.5;letter-spacing:.04em;
+  opacity:0;pointer-events:none;
+  transform:translateX(-50%) translateY(4px);
+  transition:opacity var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out);
+}
+.bar:first-child span{left:0;transform:translateX(0) translateY(4px)}
+.bar:last-child span{left:auto;right:0;transform:translateX(0) translateY(4px)}
+@media (hover:hover) and (pointer:fine){
+  .bar:hover i{opacity:.72}
+  .bar:hover span{opacity:1;transform:translateX(-50%) translateY(0)}
+  .bar:first-child:hover span,
+  .bar:last-child:hover span{transform:translateX(0) translateY(0)}
+}
+.ticks{display:flex;justify-content:space-between;margin-top:12px;letter-spacing:.06em}
+
+/* ---------- 面板 ---------- */
+.panel{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-l);overflow:hidden;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:20px 24px;border-bottom:1px solid var(--line);
+}
+.seg{
+  position:relative;display:grid;grid-template-columns:repeat(4,minmax(56px,1fr));
+  gap:0;height:40px;min-width:288px;
+  background:var(--track);border-radius:var(--r-m);
+}
+.seg-thumb{
+  position:absolute;top:0;left:0;width:25%;height:100%;
+  background:var(--ink);border-radius:var(--r-m);
+  transition:transform var(--dur-2) var(--ease-quart);
+}
+.seg button{
+  position:relative;z-index:1;height:100%;
+  font-size:var(--fs-sm);font-weight:500;color:var(--muted);
+  border-radius:var(--r-m);
+  transition:color var(--dur-2) var(--ease-out);
+}
+.seg button::before{content:"";position:absolute;inset:-2px 0}
+.seg button[aria-selected="true"]{color:#fff}
+@media (hover:hover) and (pointer:fine){
+  .seg button[aria-selected="false"]:hover{color:var(--ink)}
 }
 
-/* 轮播区（视图 / 主题共用外壳） */
-.carousel-section{padding:clamp(96px,12vw,160px) 0 0}
-.carousel-section + .carousel-section{padding-top:clamp(72px,9vw,112px)}
-.carousel-section:last-of-type{padding-bottom:0}
-.carousel-head{margin-bottom:40px}
-.carousel-head h2{
-  font-size:clamp(28px,4vw,40px);
-  font-weight:700;
-  letter-spacing:-.03em;
+.screen{padding:24px}
+.screen-bar{display:flex;align-items:center;gap:8px;padding-bottom:16px}
+.screen-bar i{width:8px;height:8px;border-radius:50%;background:var(--track)}
+.screen-bar strong{
+  margin-left:8px;font-size:var(--fs-label);font-weight:500;letter-spacing:.06em;color:var(--muted);
 }
-.carousel-head p{margin-top:16px;font-size:16px;line-height:1.8;color:var(--muted)}
-.shot-badge{font-size:13px!important;color:var(--muted);letter-spacing:.02em}
-.carousel-note{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
-.carousel-stage{position:relative;max-width:720px;margin:0 auto}
-.carousel-arrow{
-  position:absolute;
-  top:calc(50% - 22px);
-  z-index:5;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:44px;
-  height:44px;
-  padding:0;
-  border:1px solid var(--line-strong);
-  border-radius:var(--r-pill);
-  background:var(--bg);
-  color:var(--ink);
-  cursor:pointer;
-  opacity:.35;
-  transition:opacity .18s var(--ease);
+.screen-bar .note{margin-left:auto;letter-spacing:.04em}
+.shots{
+  position:relative;aspect-ratio:16/10;
+  border:1px solid var(--line);border-radius:var(--r-m);
+  overflow:hidden;background:var(--bg);
 }
-.carousel-arrow[data-dir="-1"]{left:-68px}
-.carousel-arrow[data-dir="1"]{right:-68px}
-@media (max-width:1239px){
-  .carousel-arrow{display:none}
+.shots img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:top center;
+  opacity:0;transition:opacity var(--dur-3) var(--ease-out);
+}
+.shots img.is-on{opacity:1}
+.screen-foot{padding-top:16px;letter-spacing:.04em}
+
+/* ---------- 行表 ---------- */
+.row{
+  display:grid;grid-template-columns:56px 1fr 1.1fr;gap:24px;
+  align-items:baseline;padding:24px 32px;
+}
+.row+.row{border-top:1px solid var(--line)}
+.row .k{letter-spacing:.1em}
+.row .t{font-size:var(--fs-body);font-weight:500}
+.row .v{color:var(--muted);text-align:right}
+.row .v em{font-style:normal;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.row .v a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+
+/* ---------- 05 下载（反相） ---------- */
+.invert{background:var(--invert);color:#fff;padding:clamp(80px,10vw,120px) 0}
+.invert h2{
+  font-size:clamp(32px,5.6vw,64px);line-height:1.06;letter-spacing:-.035em;font-weight:600;
+}
+.invert-cta{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:40px}
+.invert .link{color:rgba(255,255,255,.62)}
+.invert .note{margin-top:32px;color:rgba(255,255,255,.56);letter-spacing:.04em}
+@media (hover:hover) and (pointer:fine){
+  .invert .link:hover{color:#fff}
+}
+
+/* ---------- 友链 ---------- */
+.friends{padding:clamp(48px,6vw,80px) 0 0}
+.friend{
+  display:flex;align-items:center;gap:24px;
+  padding:40px 0;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  transition:background-color var(--dur-2) var(--ease-out);
+}
+.f-tag{flex:none;width:56px;letter-spacing:.1em}
+.f-logo{flex:none;width:64px;height:64px;border-radius:var(--r-s)}
+.f-text{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f-name{font-size:clamp(24px,3vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+.f-desc{font-size:var(--fs-sm);line-height:1.6;color:var(--muted);text-wrap:balance}
+.f-url{flex:none;margin-left:auto;letter-spacing:.04em}
+.f-arrow{
+  flex:none;width:18px;height:18px;color:var(--muted);
+  transition:transform var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out);
 }
 @media (hover:hover) and (pointer:fine){
-  .carousel-stage:hover .carousel-arrow,
-  .carousel-arrow:focus-visible{opacity:1}
-}
-.carousel-arrow svg{width:24px;height:24px;display:block}
-.carousel-arrow[disabled]{opacity:.3;pointer-events:none}
-.carousel-window{position:relative;overflow:hidden;border-radius:var(--r-lg)}
-.carousel-slide{position:relative;aspect-ratio:1080/792}
-.carousel-slide img{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  background:var(--surface);
-}
-.carousel-slide.is-stack img{transition:none}
-.carousel-name{
-  margin-bottom:16px;
-  text-align:center;
-  font-size:18px;
-  font-weight:600;
-  color:var(--ink);
-}
-.dots{
-  display:flex;
-  justify-content:center;
-  gap:12px;
-  margin-top:32px;
-}
-.dot{
-  width:24px;
-  height:24px;
-  padding:0;
-  border:0;
-  background:transparent;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  cursor:pointer;
-}
-.dot::after{
-  content:"";
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  background:var(--line-strong);
-  transition:background-color .18s var(--ease);
-}
-.dot[aria-current="true"]::after{background:var(--accent)}
-
-/* #137 Push：两图粘连整帧位移，1.15s cubic ease-in-out，6px 接缝线 */
-.push-frame img{
-  transition:transform 1.15s cubic-bezier(.65,0,.35,1);
-  will-change:transform;
-}
-.push-frame .push-next{transform:translateX(100%)}
-.push-frame.moving .push-current{transform:translateX(-100%)}
-.push-frame.moving .push-next{transform:translateX(0)}
-.push-seam{
-  position:absolute;
-  top:0;
-  left:0;
-  width:6px;
-  height:100%;
-  background:var(--accent);
-  opacity:0;
-  pointer-events:none;
-  z-index:4;
-}
-.push-frame.moving .push-seam{
-  opacity:1;
-  transition:transform 1.15s cubic-bezier(.65,0,.35,1);
-  transform:translateX(var(--frame-w,0px));
+  .friend:hover{background:var(--surface)}
+  .friend:hover .f-arrow{color:var(--ink);transform:translateX(4px)}
 }
 
-/* #045 Wipe：两图静止，垂直边界裁剪揭示，1.1s cubic-bezier(.65,0,.35,1)，4px 边界线 */
-.wipe-frame .wipe-base{transition:none}
-.wipe-frame .wipe-top{
-  clip-path:inset(0 100% 0 0);
-  transition:clip-path 1.1s cubic-bezier(.65,0,.35,1);
-  will-change:clip-path;
+/* ---------- 页脚 ---------- */
+.footer{padding-top:64px}
+.f-top{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  padding-bottom:28px;border-bottom:1px solid var(--line);
 }
-.wipe-frame.moving .wipe-top{clip-path:inset(0 0 0 0)}
-.wipe-edge{
-  position:absolute;
-  top:0;
-  left:0;
-  width:4px;
-  height:100%;
-  background:var(--accent);
-  opacity:0;
-  z-index:4;
-  pointer-events:none;
+.f-links{display:flex;gap:4px;flex-wrap:wrap}
+.f-links a{
+  display:inline-flex;align-items:center;height:44px;padding:0 12px;
+  border-radius:var(--r-s);font-size:var(--fs-sm);color:var(--muted);
+  transition:color var(--dur-1) var(--ease-out);
 }
-.wipe-frame.moving .wipe-edge{
-  opacity:1;
-  transition:transform 1.1s cubic-bezier(.65,0,.35,1);
-  transform:translateX(var(--frame-w,0px));
+.f-legal{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-top:24px;letter-spacing:.04em;
+}
+.wordmark-wrap{overflow:hidden;margin-top:48px}
+.wordmark{
+  display:block;font-size:clamp(64px,15.4vw,196px);line-height:.84;
+  letter-spacing:-.05em;font-weight:600;white-space:nowrap;
+}
+@media (hover:hover) and (pointer:fine){
+  .f-links a:hover{color:var(--ink)}
 }
 
-/* 事实区：发丝行分隔，不用卡片 */
-.facts{padding-bottom:clamp(96px,12vw,160px)}
-.fact-row{
-  display:grid;
-  grid-template-columns:200px minmax(0,1fr);
-  gap:32px;
-  padding:28px 0;
-  border-top:1px solid var(--line);
+/* ---------- 入场揭示（仅 JS 就绪时生效） ---------- */
+.js .rv{
+  opacity:0;transform:translateY(12px);
+  transition:opacity var(--dur-4) var(--ease-out),transform var(--dur-4) var(--ease-out);
+  transition-delay:var(--d,0ms);
 }
-.fact-row:last-child{border-bottom:1px solid var(--line)}
-.fact-key{font-size:14px;font-weight:600;color:var(--ink)}
-.fact-val{font-size:16px;font-weight:400;line-height:1.7;color:var(--muted)}
-.fact-val a{font-weight:500}
+.js .rv.in{opacity:1;transform:none}
 
-/* 收尾下载区 */
-.closing{border-top:1px solid var(--line);padding:clamp(80px,10vw,128px) 0}
-.closing h2{
-  font-size:clamp(28px,4vw,40px);
-  font-weight:700;
-  letter-spacing:-.03em;
-}
-.closing .actions{margin-top:40px}
-
-/* 页脚 */
-.footer{border-top:1px solid var(--line);padding:32px 0 48px}
-.footer-in{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:24px;
-  flex-wrap:wrap;
-  font-size:14px;
-  color:var(--muted);
-}
-.footer-in a{font-weight:500}
-
-/* 唯一动效：standfirst 滚动入场 */
-.stagger-item{
-  opacity:0;
-  transform:translateY(14px);
-  transition:opacity .45s var(--ease),transform .45s var(--ease);
-}
-.stagger-item.in{opacity:1;transform:translateY(0)}
-
+/* ---------- 响应式 ---------- */
 @media (max-width:900px){
-  .showcase-grid{grid-template-columns:1fr;gap:48px}
-  .masthead-meta{gap:20px}
-  .masthead-dl{padding:0 12px;font-size:12px}
+  .nav-links{display:none}
+  .hero-cta .note{margin-left:0;width:100%}
+  .day-meta{text-align:left}
 }
-@media (max-width:680px){
+@media (max-width:640px){
   :root{--pad:20px}
-  .theme-arrow{display:none}
-  .standfirst-grid{grid-template-columns:1fr}
-  .standfirst-item{padding:32px 0}
-  .standfirst-item + .standfirst-item{border-left:0;border-top:1px solid var(--line)}
-  .fact-row{grid-template-columns:1fr;gap:8px}
-  .masthead-in{min-height:96px;align-content:center}
-  .masthead-meta{width:100%;justify-content:space-between;gap:12px;font-size:11px}
+  h1{margin-top:40px}
+  .hero-meta{gap:8px 24px}
+  .hero-meta .now{margin-left:0;width:100%}
+  .stats{grid-template-columns:1fr;gap:20px}
+  .stat{display:flex;align-items:baseline;gap:12px}
+  .stat b{font-size:28px}
+  .stat span{margin-top:0}
+  .sec-head{gap:4px 16px}
+  .sec-head .idx{margin-right:12px}
+  .seg{min-width:0;width:100%}
+  .panel-head{flex-direction:column;align-items:stretch;gap:16px;padding:16px}
+  .panel-head .mono{text-align:left}
+  .screen{padding:16px}
+  .row{grid-template-columns:1fr;gap:8px;padding:20px 16px}
+  .row .k{display:none}
+  .row .v{text-align:left}
+  .friend{gap:16px;padding:28px 0}
+  .f-logo{width:48px;height:48px}
+  .f-tag{width:auto}
+  .f-url{display:none}
+  .bars{height:128px;gap:2px}
+  .f-legal{flex-direction:column;gap:8px}
 }
+
+@media (max-width:400px){
+  .nav-right .mono{display:none}
+}
+
+/* ---------- 偏好 ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .stagger-item{opacity:1;transform:none;transition:none}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .seg-thumb,.shots img,.nav{transition:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  .nav.is-scrolled{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  :root{--line:rgba(0,0,0,.34);--line-2:rgba(0,0,0,.5);--muted:#4A4A4A;--track:#C7C7CC}
+  .seg button[aria-selected="false"]{color:var(--ink)}
 }
 </style>
+<script>document.documentElement.className += ' js';</script>
 </head>
 <body>
+<a class="skip" href="#main">跳到正文</a>
 
-<header class="masthead">
-  <div class="wrap masthead-in">
+<header class="nav" id="nav">
+  <div class="nav-in">
     <a class="brand" href="#top" aria-label="TimeTrace 一刻，回到顶部">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9"/>
-        <path d="M12 7v5l3 2"/>
+        <circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>
       </svg>
-      <span>TIMETRACE <span class="cn">· 一刻</span></span>
+      <b>TIMETRACE</b><span>一刻</span>
     </a>
-    <div class="masthead-meta mono">
-      <span>v0.9.5 · 2026-12-01</span>
-      <span>Windows · 免费</span>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#day">一天</a>
+      <a href="#views">视图</a>
+      <a href="#local">本地</a>
+      <a href="#spec">规格</a>
+    </nav>
+    <div class="nav-right">
+      <span class="mono">v0.9.5</span>
+      <a class="btn btn-sm" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.5/TimeTrace_0.9.5_x64-setup.exe" rel="noopener noreferrer">下载</a>
     </div>
-    <a class="masthead-dl" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.5/TimeTrace_0.9.5_x64-setup.exe" rel="noopener noreferrer">下载 v0.9.5</a>
   </div>
 </header>
 
-<main id="top">
+<main id="main">
 
-  <section class="hero">
-    <div class="wrap">
-      <h1>把电脑时间，记清楚。</h1>
-      <p class="deck">TimeTrace 是一款本地优先的 Windows 应用使用时长统计工具。记录只写在本机，无账号、无遥测、默认不联网，完全免费。</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.5/TimeTrace_0.9.5_x64-setup.exe" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>
-          </svg>
-          下载 Windows 版
-        </a>
-        <a class="link-quiet" href="https://gitcode.com/weixin_51713937/TimeTrace" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.7 6.6"/>
-            <path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1.3-1.3"/>
-          </svg>
-          查看源码
-        </a>
-        <a class="link-quiet" href="https://gitee.com/zzjzgz/time-trace-code/tree/master/releases/v0.9.5" target="_blank" rel="noopener noreferrer">v0.9.5 目录</a>
-      </div>
-      <p class="note mono">安装包 · 3.3 MB · 木兰宽松许可证第 2 版</p>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-meta mono">
+      <span>第 0.9.5 版</span>
+      <span>2026-12-01</span>
+      <span>Windows 10 / 11 · x64</span>
+      <span class="now"><i class="dot" aria-hidden="true"></i>现在 <b id="now">--:--:--</b></span>
     </div>
-  </section>
 
-  <section class="standfirst" aria-label="产品原则">
-    <div class="wrap">
-      <div class="standfirst-grid stagger-list">
-        <div class="standfirst-item stagger-item">
-          <div class="standfirst-num mono">01</div>
-          <h2>本地优先</h2>
-          <p>记录只写本机 SQLite。不上传、不备份、不经过任何服务器。</p>
-        </div>
-        <div class="standfirst-item stagger-item">
-          <div class="standfirst-num mono">02</div>
-          <h2>无账号</h2>
-          <p>不用注册，不用登录。装上就能用，换台电脑从头开始。</p>
-        </div>
-        <div class="standfirst-item stagger-item">
-          <div class="standfirst-num mono">03</div>
-          <h2>零遥测</h2>
-          <p>默认不联网，没有埋点。你的使用记录不会离开这台电脑。</p>
-        </div>
-      </div>
+    <h1>把电脑时间，<br>记清楚。</h1>
+    <p class="deck">本地优先的 Windows 使用时长记录。无账号，无遥测，数据只写在这台电脑。</p>
+
+    <div class="hero-cta">
+      <a class="btn btn-accent" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.5/TimeTrace_0.9.5_x64-setup.exe" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/>
+        </svg>
+        下载 v0.9.5
+      </a>
+      <a class="link" href="https://gitcode.com/weixin_51713937/TimeTrace" target="_blank" rel="noopener noreferrer">
+        查看源码
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </a>
+      <span class="note mono">安装包 3.3&nbsp;MB · 木兰宽松许可证第 2 版</span>
     </div>
-  </section>
 
-  <!-- 四视图轮播 · #045 Wipe -->
-  <section class="carousel-section">
-    <div class="wrap">
-      <div class="carousel-head">
-        <h2>看清时间去了哪里。</h2>
-        <p class="shot-badge">由当前构建 v0.9.5 实际运行截取</p>
-      </div>
-      <div class="carousel-name" id="viewName">今天</div>
-      <div class="carousel-stage">
-        <button class="carousel-arrow" type="button" data-dir="-1" data-carousel="view" aria-label="上一个视图">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </button>
-        <button class="carousel-arrow" type="button" data-dir="1" data-carousel="view" aria-label="下一个视图">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-        <div class="carousel-window wipe-frame" id="viewFrame" data-images="assets/views/today.jpg,assets/views/trend.png,assets/views/apps.png,assets/views/events.png">
-          <div class="carousel-slide">
-            <img class="wipe-base" id="viewBase" src="assets/views/today.jpg" alt="今天视图" width="1080" height="792" >
-            <img class="wipe-top" id="viewTop" src="assets/views/today.jpg" alt="" width="1080" height="792"  aria-hidden="true">
-            <span class="wipe-edge" aria-hidden="true"></span>
-          </div>
-        </div>
-      </div>
-      <div class="dots" id="viewDots" aria-label="选择视图"></div>
-      <p class="carousel-note">TimeTrace v0.9.5 当前源码构建后实际运行截取</p>
+    <div class="stats">
+      <div class="stat"><b>0</b><span class="mono">个账号</span></div>
+      <div class="stat"><b>0</b><span class="mono">字节上传</span></div>
+      <div class="stat"><b>3.3</b><span class="mono">MB · 安装包</span></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- 五主题轮播 · #137 Push -->
-  <section class="carousel-section">
-    <div class="wrap">
-      <div class="carousel-head">
-        <h2>五种主题。</h2>
-      </div>
-      <div class="carousel-name" id="themeName">一刻</div>
-      <div class="carousel-stage">
-        <button class="carousel-arrow" type="button" data-dir="-1" data-carousel="theme" aria-label="上一个主题">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </button>
-        <button class="carousel-arrow" type="button" data-dir="1" data-carousel="theme" aria-label="下一个主题">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-        <div class="carousel-window push-frame" id="themeFrame" data-images="assets/themes/yike.jpg,assets/themes/apple.jpg,assets/themes/dial.png,assets/themes/tick.png,assets/themes/focus.png">
-          <div class="carousel-slide">
-            <img class="push-current" id="themeCurrent" src="assets/themes/yike.jpg" alt="一刻主题" width="1080" height="792" >
-            <img class="push-next" id="themeNext" src="assets/themes/yike.jpg" alt="" width="1080" height="792"  aria-hidden="true">
-            <span class="push-seam" aria-hidden="true"></span>
-          </div>
-        </div>
-      </div>
-      <div class="dots" id="themeDots" aria-label="选择主题"></div>
+<section class="section" id="day">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2><span class="idx mono">01</span>一天被拆成 24 格。</h2>
     </div>
-  </section>
 
-  <section class="facts">
-    <div class="wrap">
-      <div class="fact-row">
-        <div class="fact-key">当前版本</div>
-        <div class="fact-val">0.9.5 · 2026-12-01</div>
+    <div class="day rv" style="--d:60ms">
+      <div class="day-top">
+        <div class="day-total">
+          <span class="n">6</span><span class="u">小时</span><span class="n">12</span><span class="u">分</span>
+        </div>
+        <p class="day-meta mono">示例数据 · 08:42 开始 · 09:00 峰值 42 分 · 在场 8 小时 41 分</p>
       </div>
-      <div class="fact-row">
-        <div class="fact-key">技术栈</div>
-        <div class="fact-val mono">Tauri 2 · Rust · React 19 · TypeScript · SQLite</div>
-      </div>
-      <div class="fact-row">
-        <div class="fact-key">数据位置</div>
-        <div class="fact-val">本机 SQLite，默认不联网</div>
-      </div>
-      <div class="fact-row">
-        <div class="fact-key">源码许可</div>
-        <div class="fact-val">
-          <a href="https://gitcode.com/weixin_51713937/TimeTrace" target="_blank" rel="noopener noreferrer">木兰宽松许可证第 2 版 · GitCode</a>
+
+      <div class="chart">
+        <div class="bars" role="img" aria-label="示例数据：按小时记录的使用时长。08:00 起有记录，09:00 达到峰值 42 分钟，21:00 之后无记录。">
+          <div class="bar is-empty" style="--h:0%"><i></i><span>00 · 0 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>01 · 0 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>02 · 0 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>03 · 0 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>04 · 0 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>05 · 0 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>06 · 0 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>07 · 0 分</span></div>
+          <div class="bar" style="--h:30%"><i></i><span>08 · 18 分</span></div>
+          <div class="bar" style="--h:70%"><i></i><span>09 · 42 分</span></div>
+          <div class="bar" style="--h:63%"><i></i><span>10 · 38 分</span></div>
+          <div class="bar" style="--h:40%"><i></i><span>11 · 24 分</span></div>
+          <div class="bar" style="--h:5%"><i></i><span>12 · 3 分</span></div>
+          <div class="bar" style="--h:50%"><i></i><span>13 · 30 分</span></div>
+          <div class="bar" style="--h:73%"><i></i><span>14 · 44 分</span></div>
+          <div class="bar" style="--h:68%"><i></i><span>15 · 41 分</span></div>
+          <div class="bar" style="--h:60%"><i></i><span>16 · 36 分</span></div>
+          <div class="bar" style="--h:55%"><i></i><span>17 · 33 分</span></div>
+          <div class="bar" style="--h:47%"><i></i><span>18 · 28 分</span></div>
+          <div class="bar" style="--h:43%"><i></i><span>19 · 26 分</span></div>
+          <div class="bar" style="--h:15%"><i></i><span>20 · 9 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>21 · 0 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>22 · 0 分</span></div>
+          <div class="bar is-empty" style="--h:0%"><i></i><span>23 · 0 分</span></div>
+        </div>
+        <div class="ticks mono" aria-hidden="true">
+          <span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="closing">
-    <div class="wrap">
-      <h2>现在就装。</h2>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.5/TimeTrace_0.9.5_x64-setup.exe" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>
-          </svg>
-          下载 Windows 版
-        </a>
-        <a class="link-quiet" href="https://gitee.com/zzjzgz/time-trace-code" target="_blank" rel="noopener noreferrer">历史版本与更新清单</a>
-        <a class="link-quiet" href="https://gitee.com/zzjzgz/time-trace-code/tree/master/releases/v0.9.5" target="_blank" rel="noopener noreferrer">v0.9.5 目录</a>
-      </div>
-      <p class="note">下载 · v0.9.5 · 安装向导 · 完全免费 · 无账号</p>
+<section class="section" id="views">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2><span class="idx mono">02</span>四个视图，一份记录。</h2>
     </div>
-  </section>
+
+    <div class="panel rv" style="--d:60ms">
+      <div class="panel-head">
+        <div class="seg" id="seg" role="tablist" aria-label="产品视图">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button role="tab" id="tab-today" aria-selected="true" aria-controls="shots" tabindex="0" data-cap="今天 · 当日时长与分类构成">今天</button>
+          <button role="tab" id="tab-trend" aria-selected="false" aria-controls="shots" tabindex="-1" data-cap="趋势 · 按日与按周的变化">趋势</button>
+          <button role="tab" id="tab-apps" aria-selected="false" aria-controls="shots" tabindex="-1" data-cap="应用 · 按应用排序的时长">应用</button>
+          <button role="tab" id="tab-events" aria-selected="false" aria-controls="shots" tabindex="-1" data-cap="事件 · 闲置、启动与恢复">事件</button>
+        </div>
+        <span class="mono">四个视图</span>
+      </div>
+
+      <div class="screen">
+        <div class="screen-bar">
+          <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+          <strong>TIMETRACE</strong>
+          <span class="note mono" id="shotCap" aria-live="polite">今天 · 当日时长与分类构成</span>
+        </div>
+        <div class="shots" id="shots" role="tabpanel" aria-labelledby="tab-today">
+          <img class="is-on" src="assets/screens/today.png" width="1440" height="900" decoding="async"
+               alt="TimeTrace 今天视图：当日总时长为 6 小时 12 分，下方是分类构成、使用最多的应用与系统事件。">
+          <img src="assets/screens/trend.png" width="1440" height="900" loading="lazy" decoding="async"
+               alt="TimeTrace 趋势视图：按日与按周排列的使用时长趋势图。">
+          <img src="assets/screens/apps.png" width="1440" height="900" loading="lazy" decoding="async"
+               alt="TimeTrace 应用视图：按使用时长排序的应用列表与占比。">
+          <img src="assets/screens/events.png" width="1440" height="900" loading="lazy" decoding="async"
+               alt="TimeTrace 事件视图：进入闲置、开始统计、恢复使用等系统事件时间线。">
+        </div>
+        <p class="screen-foot mono">截图由当前源码构建后实际运行截取 · 演示数据</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="local">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2><span class="idx mono">03</span>记录不出这台电脑。</h2>
+    </div>
+
+    <div class="panel rv" style="--d:60ms">
+      <div class="rows">
+        <div class="row">
+          <span class="k mono">01</span>
+          <span class="t">记录位置</span>
+          <span class="v">本机 SQLite 文件</span>
+        </div>
+        <div class="row">
+          <span class="k mono">02</span>
+          <span class="t">账号</span>
+          <span class="v">无需注册，没有登录</span>
+        </div>
+        <div class="row">
+          <span class="k mono">03</span>
+          <span class="t">联网</span>
+          <span class="v">默认关闭，没有埋点</span>
+        </div>
+        <div class="row">
+          <span class="k mono">04</span>
+          <span class="t">离开这台电脑的数据</span>
+          <span class="v"><em>0</em> 字节</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="spec">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2><span class="idx mono">04</span>规格。</h2>
+    </div>
+
+    <div class="panel rv" style="--d:60ms">
+      <div class="rows">
+        <div class="row">
+          <span class="k mono">01</span>
+          <span class="t">版本</span>
+          <span class="v">0.9.5</span>
+        </div>
+        <div class="row">
+          <span class="k mono">02</span>
+          <span class="t">平台</span>
+          <span class="v">Windows 10 / 11 · x64</span>
+        </div>
+        <div class="row">
+          <span class="k mono">03</span>
+          <span class="t">安装包</span>
+          <span class="v">3.3&nbsp;MB · 安装向导</span>
+        </div>
+        <div class="row">
+          <span class="k mono">04</span>
+          <span class="t">技术栈</span>
+          <span class="v">Tauri 2 · Rust · React 19 · TypeScript · SQLite</span>
+        </div>
+        <div class="row">
+          <span class="k mono">05</span>
+          <span class="t">许可</span>
+          <span class="v"><a href="https://gitcode.com/weixin_51713937/TimeTrace" target="_blank" rel="noopener noreferrer">木兰宽松许可证第 2 版</a></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="invert" id="download">
+  <div class="wrap">
+    <h2 class="rv">现在就装。</h2>
+    <div class="invert-cta rv" style="--d:60ms">
+      <a class="btn btn-light" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.5/TimeTrace_0.9.5_x64-setup.exe" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/>
+        </svg>
+        下载 Windows 版
+      </a>
+      <a class="link" href="https://gitee.com/zzjzgz/time-trace-code" target="_blank" rel="noopener noreferrer">
+        历史版本与更新清单
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+      </a>
+    </div>
+    <p class="note mono rv" style="--d:120ms">v0.9.5 · 3.3&nbsp;MB · 免费 · 无账号</p>
+  </div>
+</section>
+
+<section class="friends" id="friends" aria-label="友情链接">
+  <div class="wrap">
+    <a class="friend" href="https://yujian.cystation.site" target="_blank" rel="noopener noreferrer">
+      <span class="f-tag mono">友链</span>
+      <img class="f-logo" src="assets/friends/yujian-logo.svg" width="64" height="64" alt="">
+      <span class="f-text">
+        <span class="f-name">屿见</span>
+        <span class="f-desc">以优越的技术为大家提供更优渥的平台</span>
+      </span>
+      <span class="f-url mono">yujian.cystation.site</span>
+      <svg class="f-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/>
+      </svg>
+    </a>
+  </div>
+</section>
 
 </main>
 
 <footer class="footer">
-  <div class="wrap footer-in">
-    <span>TIMETRACE · 一刻 · v0.9.5</span>
-    <span>木兰宽松许可证第 2 版</span>
-    <a href="https://gitcode.com/weixin_51713937/TimeTrace" target="_blank" rel="noopener noreferrer">源码</a>
+  <div class="wrap">
+    <div class="f-top">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>
+        </svg>
+        <b>TIMETRACE</b><span>一刻</span>
+      </a>
+      <nav class="f-links" aria-label="页脚导航">
+        <a href="#day">一天</a>
+        <a href="#views">视图</a>
+        <a href="#local">本地</a>
+        <a href="#spec">规格</a>
+      </nav>
+      <a class="link link-up" href="#top">
+        回到顶部
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
+      </a>
+    </div>
+    <div class="f-legal mono">
+      <span>木兰宽松许可证第 2 版</span>
+      <span>数据只写本机</span>
+    </div>
+    <div class="wordmark-wrap" aria-hidden="true">
+      <span class="wordmark">TIMETRACE</span>
+    </div>
   </div>
 </footer>
 
 <script>
-(function () {
-  "use strict";
-  var list = document.querySelector(".stagger-list");
-  if (!list) return;
-  var items = Array.prototype.slice.call(list.querySelectorAll(".stagger-item"));
-  function reveal() {
-    items.forEach(function (el, i) {
-      setTimeout(function () { el.classList.add("in"); }, i * 90);
-    });
-  }
-  if ("IntersectionObserver" in window) {
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) { reveal(); obs.disconnect(); }
+(function(){
+  var now = document.getElementById('now');
+  var p = function(n){ return (n < 10 ? '0' : '') + n; };
+  var tick = function(){
+    var d = new Date();
+    now.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  };
+  tick();
+  setInterval(tick, 1000);
+
+  var nav = document.getElementById('nav');
+  var onScroll = function(){ nav.classList.toggle('is-scrolled', window.scrollY > 8); };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  var items = Array.prototype.slice.call(document.querySelectorAll('.rv'));
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
       });
-    }, { threshold: 0.4 });
-    obs.observe(list);
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    items.forEach(function(el){ io.observe(el); });
   } else {
-    reveal();
-  }
-})();
-
-// Motion Prompt #137 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#137
-// Motion Prompt #045 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#045
-// #137 Push: 1.15s, cubic-bezier(.65,0,.35,1), full-frame joined slide, 6px seam.
-// #045 Wipe: 1.1s, cubic-bezier(.65,0,.35,1), vertical clip reveal, 4px edge.
-(function () {
-  "use strict";
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var DELAY = 4000;
-
-  function makeCarousel(cfg) {
-    var frame = document.getElementById(cfg.frame);
-    var dotsBox = document.getElementById(cfg.dots);
-    var nameEl = document.getElementById(cfg.name);
-    if (!frame || !dotsBox) return null;
-    var images = frame.getAttribute("data-images").split(",");
-    var stage = frame.closest(".carousel-stage");
-    var arrows = Array.prototype.slice.call(stage.querySelectorAll(".carousel-arrow"));
-    var dots = [];
-    var cur = 0;
-    var busy = false;
-    var timer = null;
-
-    function setFrameWidth() {
-      frame.style.setProperty("--frame-w", frame.clientWidth + "px");
-    }
-
-    function sync() {
-      dots.forEach(function (d, n) { d.setAttribute("aria-current", n === cur ? "true" : "false"); });
-      if (nameEl) nameEl.textContent = cfg.names[cur];
-      arrows.forEach(function (a) {
-        var dir = Number(a.getAttribute("data-dir"));
-        a.disabled = dir < 0 ? cur === 0 : cur === images.length - 1;
-      });
-    }
-
-    function commit(i) {
-      // 过渡结束后把目标图落为静止基准
-      if (cfg.type === "push") {
-        var curEl = document.getElementById(cfg.layerCurrent);
-        var nxtEl = document.getElementById(cfg.layerNext);
-        var seam = frame.querySelector(".push-seam");
-        // 冻结过渡：否则移除 .moving 时两图会从终点反向滑回起点（视觉上像播放两次）
-        curEl.style.transition = "none";
-        nxtEl.style.transition = "none";
-        if (seam) seam.style.transition = "none";
-        frame.classList.remove("moving");
-        // next 已在 0 且显示目标图 —— 直接晋升为 current，不换 src（换 src 会触发解码闪旧图）
-        nxtEl.style.transform = "";
-        // 旧 current 瞬间移到右侧待命位，降级为 next
-        curEl.style.transform = "translateX(100%)";
-        if (seam) { seam.style.transform = ""; seam.style.opacity = ""; }
-        // 交换角色标识与可访问性属性
-        curEl.id = cfg.layerNext;
-        curEl.classList.remove("push-current");
-        curEl.classList.add("push-next");
-        curEl.alt = "";
-        curEl.setAttribute("aria-hidden", "true");
-        nxtEl.id = cfg.layerCurrent;
-        nxtEl.classList.remove("push-next");
-        nxtEl.classList.add("push-current");
-        nxtEl.alt = cfg.names[i];
-        nxtEl.removeAttribute("aria-hidden");
-        void frame.offsetWidth; // 强制 reflow，让冻结状态生效
-        curEl.style.transition = "";
-        nxtEl.style.transition = "";
-        if (seam) seam.style.transition = "";
-      } else {
-        document.getElementById(cfg.layerBase).src = images[i];
-        document.getElementById(cfg.layerTop).src = images[i];
-        frame.classList.remove("moving");
-      }
-      cur = i;
-      sync();
-      busy = false;
-    }
-
-    function goTo(target) {
-      if (busy || target === cur || target < 0 || target >= images.length) return;
-      busy = true;
-      pause();
-      var dir = target > cur ? 1 : -1;
-      setFrameWidth();
-      if (reduceMotion) { commit(target); play(); return; }
-
-      if (cfg.type === "push") {
-        var next = document.getElementById(cfg.layerNext);
-        next.src = images[target];
-        // 反向：从左侧进入
-        if (dir < 0) {
-          next.style.transform = "translateX(-100%)";
-          frame.classList.add("moving");
-          requestAnimationFrame(function () {
-            document.getElementById(cfg.layerCurrent).style.transform = "translateX(100%)";
-            next.style.transform = "translateX(0)";
-            var seam = frame.querySelector(".push-seam");
-            seam.style.transform = "translateX(" + (frame.clientWidth - 6) + "px)";
-          });
-        } else {
-          next.style.transform = "translateX(100%)";
-          frame.classList.add("moving");
-          requestAnimationFrame(function () {
-            document.getElementById(cfg.layerCurrent).style.transform = "translateX(-100%)";
-            next.style.transform = "translateX(0)";
-          });
-        }
-        setTimeout(function () {
-          document.getElementById(cfg.layerCurrent).style.transform = "";
-          next.style.transform = "";
-          commit(target);
-          play();
-        }, 1150);
-      } else {
-        // Wipe：两图静止，top 层 clip 揭示
-        var top = document.getElementById(cfg.layerTop);
-        top.src = images[target];
-        top.style.transition = "none";
-        top.style.clipPath = "inset(0 100% 0 0)";
-        frame.classList.add("moving");
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            top.style.transition = "";
-            top.style.clipPath = "inset(0 0 0 0)";
-          });
-        });
-        setTimeout(function () { commit(target); play(); }, 1100);
-      }
-    }
-
-    function tick() {
-      var next = cur + 1;
-      goTo(next >= images.length ? 0 : next);
-    }
-    function play() {
-      if (reduceMotion || timer) return;
-      timer = setInterval(tick, DELAY);
-    }
-    function pause() {
-      if (!timer) return;
-      clearInterval(timer);
-      timer = null;
-    }
-
-    images.forEach(function (_, i) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "dot";
-      b.setAttribute("aria-label", "第 " + (i + 1) + " 张");
-      b.addEventListener("click", function () { goTo(i); });
-      dotsBox.appendChild(b);
-      dots.push(b);
-    });
-    arrows.forEach(function (a) {
-      a.addEventListener("click", function () { goTo(cur + Number(a.getAttribute("data-dir"))); });
-    });
-    stage.addEventListener("mouseenter", pause);
-    stage.addEventListener("mouseleave", play);
-    stage.addEventListener("focusin", pause);
-    stage.addEventListener("focusout", play);
-    stage.addEventListener("touchstart", pause, { passive: true });
-    window.addEventListener("resize", setFrameWidth);
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) pause(); else play();
-    });
-
-    setFrameWidth();
-    sync();
-    play();
-    return { goTo: goTo, pause: pause, play: play };
+    items.forEach(function(el){ el.classList.add('in'); });
   }
 
-  makeCarousel({
-    type: "wipe", frame: "viewFrame", dots: "viewDots", name: "viewName",
-    layerBase: "viewBase", layerTop: "viewTop",
-    names: ["今天", "趋势", "应用", "事件"]
+  var seg = document.getElementById('seg');
+  var thumb = seg.querySelector('.seg-thumb');
+  var tabs = Array.prototype.slice.call(seg.querySelectorAll('[role="tab"]'));
+  var shots = Array.prototype.slice.call(document.querySelectorAll('#shots img'));
+  var cap = document.getElementById('shotCap');
+  var panel = document.getElementById('shots');
+
+  function select(i, focus){
+    tabs.forEach(function(tab, k){
+      tab.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      tab.tabIndex = k === i ? 0 : -1;
+    });
+    shots.forEach(function(img, k){ img.classList.toggle('is-on', k === i); });
+    thumb.style.transform = 'translateX(' + (i * 100) + '%)';
+    cap.textContent = tabs[i].getAttribute('data-cap');
+    panel.setAttribute('aria-labelledby', tabs[i].id);
+    if (focus) tabs[i].focus();
+  }
+
+  tabs.forEach(function(tab, i){
+    tab.addEventListener('click', function(){ select(i); });
+    tab.addEventListener('keydown', function(e){
+      var next = null;
+      if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next === null) return;
+      e.preventDefault();
+      select(next, true);
+    });
   });
-  makeCarousel({
-    type: "push", frame: "themeFrame", dots: "themeDots", name: "themeName",
-    layerCurrent: "themeCurrent", layerNext: "themeNext",
-    names: ["一刻", "Apple 苹果", "表盘", "刻度", "专注透镜"]
-  });
+
+  select(0);
 })();
 </script>
 </body>

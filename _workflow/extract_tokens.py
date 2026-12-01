@@ -22,18 +22,15 @@ for name, value in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", match.group(1)):
 
 GROUPS = {
     "color": [
-        "--bg", "--surface", "--hover", "--text", "--text-body", "--text-2",
-        "--text-3", "--text-4", "--faint", "--hairline", "--track",
-        "--accent", "--accent-link", "--indigo", "--live", "--heat",
-        "--heat-bg", "--on-accent", "--grad-cta",
+        "--ink", "--muted", "--line", "--line-2", "--bg", "--surface",
+        "--hover", "--track", "--accent", "--invert",
     ],
-    "typography": ["--font", "--mono"],
-    "spacing": ["--max-read", "--max-grid", "--pad-x", "--gap-section"],
-    "radius": ["--r-pill", "--r-chip", "--r-thumb", "--r-card", "--r-panel", "--r-hero", "--r-sheet"],
-    "shadow": ["--sh-card", "--sh-panel", "--sh-lift", "--sh-cta", "--sh-overlay"],
+    "typography": ["--font", "--mono", "--fs-display", "--fs-h2", "--fs-body", "--fs-sm", "--fs-label"],
+    "spacing": ["--max", "--pad", "--sec"],
+    "radius": ["--r-s", "--r-m", "--r-l", "--r-xl"],
     "motion": [
         "--dur-1", "--dur-2", "--dur-3", "--dur-4",
-        "--ease-out", "--ease-in-out", "--ease-spring", "--ease-out-quart", "--ease-soft",
+        "--ease-out", "--ease-in-out", "--ease-quart",
     ],
 }
 
