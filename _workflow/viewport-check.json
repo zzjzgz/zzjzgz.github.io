@@ -1,11 +1,11 @@
 {
-  "capturedAt": "2026-11-30T06:07:05.425Z",
+  "capturedAt": "2026-12-01T03:48:56.705Z",
   "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "report": [
     {
       "viewport": "1366x768",
       "file": "1366x768.png",
-      "bytes": 534440,
+      "bytes": 540820,
       "overflow": {
         "scrollWidth": 1366,
         "innerWidth": 1366,
@@ -22,7 +22,7 @@
     {
       "viewport": "1440x900",
       "file": "1440x900.png",
-      "bytes": 545354,
+      "bytes": 547326,
       "overflow": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
@@ -39,7 +39,7 @@
     {
       "viewport": "1920x1080",
       "file": "1920x1080.png",
-      "bytes": 548567,
+      "bytes": 557538,
       "overflow": {
         "scrollWidth": 1920,
         "innerWidth": 1920,
