@@ -139,8 +139,8 @@ svg{display:block}
 .btn-sm{height:40px;padding:0 16px;font-size:var(--fs-sm);position:relative}
 .btn-sm::before{content:"";position:absolute;inset:-2px 0}
 .btn-accent{background:var(--accent);color:#fff}
-.btn-light{background:#fff;color:var(--invert)}
-.btn-light:active{transform:scale(.97)}
+.btn-primary{background:#fff;color:var(--invert)}
+.btn-primary:active{transform:scale(.97)}
 
 .link{
   display:inline-flex;align-items:center;gap:6px;
@@ -152,7 +152,7 @@ svg{display:block}
   .nav-links a:hover{color:var(--ink)}
   .btn:hover{background:#000}
   .btn-accent:hover{background:#0077ED}
-  .btn-light:hover{background:#F5F5F7}
+  .btn-primary:hover{background:#F5F5F7}
   .link:hover{color:var(--ink)}
   .link:hover svg{transform:translateX(2px)}
   .link-up:hover svg{transform:translateY(-2px)}
@@ -305,20 +305,20 @@ main>section[id],#download{scroll-margin-top:80px}
 .row+.row{border-top:1px solid var(--line)}
 .row .k{letter-spacing:.1em}
 .row .t{font-size:var(--fs-body);font-weight:500}
-.row .v{color:var(--muted);text-align:right}
+.row .v,.row .fact-val{color:var(--muted);text-align:right}
 .row .v em{font-style:normal;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
 .row .v a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
 
 /* ---------- 05 下载（反相） ---------- */
-.invert{background:var(--invert);color:#fff;padding:clamp(80px,10vw,120px) 0}
-.invert h2{
+.invert,.closing{background:var(--invert);color:#fff;padding:clamp(80px,10vw,120px) 0}
+.invert h2,.closing h2{
   font-size:clamp(32px,5.6vw,64px);line-height:1.06;letter-spacing:-.035em;font-weight:600;
 }
 .invert-cta{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:40px}
-.invert .link{color:rgba(255,255,255,.62)}
-.invert .note{margin-top:32px;color:rgba(255,255,255,.56);letter-spacing:.04em}
+.invert .link,.closing .link{color:rgba(255,255,255,.62)}
+.invert .note,.closing .note{margin-top:32px;color:rgba(255,255,255,.56);letter-spacing:.04em}
 @media (hover:hover) and (pointer:fine){
-  .invert .link:hover{color:#fff}
+  .invert .link:hover,.closing .link:hover{color:#fff}
 }
 
 /* ---------- 友链 ---------- */
@@ -448,8 +448,7 @@ main>section[id],#download{scroll-margin-top:80px}
       <a href="#spec">规格</a>
     </nav>
     <div class="nav-right">
-      <span class="mono">v0.9.5</span>
-      <a class="btn btn-sm" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.5/TimeTrace_0.9.5_x64-setup.exe" rel="noopener noreferrer">下载</a>
+      <a class="btn btn-sm" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.6/TimeTrace_0.9.6_x64-setup.exe" rel="noopener noreferrer">下载 v0.9.6</a>
     </div>
   </div>
 </header>
@@ -459,8 +458,7 @@ main>section[id],#download{scroll-margin-top:80px}
 <section class="hero" id="top">
   <div class="wrap">
     <div class="hero-meta mono">
-      <span>第 0.9.5 版</span>
-      <span>2026-12-01</span>
+      <span>v0.9.6 · 2026-12-02</span>
       <span>Windows 10 / 11 · x64</span>
       <span class="now"><i class="dot" aria-hidden="true"></i>现在 <b id="now">--:--:--</b></span>
     </div>
@@ -469,11 +467,11 @@ main>section[id],#download{scroll-margin-top:80px}
     <p class="deck">本地优先的 Windows 使用时长记录。无账号，无遥测，数据只写在这台电脑。</p>
 
     <div class="hero-cta">
-      <a class="btn btn-accent" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.5/TimeTrace_0.9.5_x64-setup.exe" rel="noopener noreferrer">
+      <a class="btn btn-accent" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.6/TimeTrace_0.9.6_x64-setup.exe" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/>
         </svg>
-        下载 v0.9.5
+        下载 v0.9.6
       </a>
       <a class="link" href="https://gitcode.com/weixin_51713937/TimeTrace" target="_blank" rel="noopener noreferrer">
         查看源码
@@ -554,7 +552,7 @@ main>section[id],#download{scroll-margin-top:80px}
           <button role="tab" id="tab-apps" aria-selected="false" aria-controls="shots" tabindex="-1" data-cap="应用 · 按应用排序的时长">应用</button>
           <button role="tab" id="tab-events" aria-selected="false" aria-controls="shots" tabindex="-1" data-cap="事件 · 闲置、启动与恢复">事件</button>
         </div>
-        <span class="mono">四个视图</span>
+        <span class="mono">TimeTrace v0.9.6 当前源码构建后实际运行截取 · <a href="https://gitee.com/zzjzgz/time-trace-code/tree/master/releases/v0.9.6" target="_blank" rel="noopener noreferrer">发布目录</a></span>
       </div>
 
       <div class="screen">
@@ -573,7 +571,7 @@ main>section[id],#download{scroll-margin-top:80px}
           <img src="assets/screens/events.png" width="1440" height="900" loading="lazy" decoding="async"
                alt="TimeTrace 事件视图：进入闲置、开始统计、恢复使用等系统事件时间线。">
         </div>
-        <p class="screen-foot mono">截图由当前源码构建后实际运行截取 · 演示数据</p>
+        <p class="screen-foot mono">由当前构建 v0.9.6 实际运行截取 · 演示数据</p>
       </div>
     </div>
   </div>
@@ -623,7 +621,7 @@ main>section[id],#download{scroll-margin-top:80px}
         <div class="row">
           <span class="k mono">01</span>
           <span class="t">版本</span>
-          <span class="v">0.9.5</span>
+          <div class="fact-val">0.9.6 · 2026-12-02 发布</div>
         </div>
         <div class="row">
           <span class="k mono">02</span>
@@ -650,11 +648,11 @@ main>section[id],#download{scroll-margin-top:80px}
   </div>
 </section>
 
-<section class="invert" id="download">
+<section class="closing">
   <div class="wrap">
     <h2 class="rv">现在就装。</h2>
     <div class="invert-cta rv" style="--d:60ms">
-      <a class="btn btn-light" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.5/TimeTrace_0.9.5_x64-setup.exe" rel="noopener noreferrer">
+      <a class="btn btn-primary" href="https://gitee.com/zzjzgz/time-trace-code/raw/master/releases/v0.9.6/TimeTrace_0.9.6_x64-setup.exe" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/>
         </svg>
@@ -665,7 +663,10 @@ main>section[id],#download{scroll-margin-top:80px}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
       </a>
     </div>
-    <p class="note mono rv" style="--d:120ms">v0.9.5 · 3.3&nbsp;MB · 免费 · 无账号</p>
+    <p class="note mono rv" style="--d:120ms">
+      下载 · v0.9.6 · 3.3&nbsp;MB · 免费 · 无账号 ·
+      <a href="https://gitee.com/zzjzgz/time-trace-code/tree/master/releases/v0.9.6" target="_blank" rel="noopener noreferrer">v0.9.6 目录</a>
+    </p>
   </div>
 </section>
 

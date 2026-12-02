@@ -87,8 +87,9 @@ const server = http.createServer((req, res) => {
     page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
 
     await page.goto(BASE, { waitUntil: "domcontentloaded" });
-    // 站点已换成 wipe 轮播：首图是 #viewBase，旧 .hero-art img 选择器已不存在
-    await page.locator("#viewBase").waitFor({ state: "visible", timeout: 15000 });
+    // 站点 f766ec3 起重做成分段控件（#seg 的 role=tab + #shots 图片），
+    // 旧的 #viewBase / #viewDots 轮播已不存在；首图改为 #shots img.is-on。
+    await page.locator("#shots img.is-on").waitFor({ state: "visible", timeout: 15000 });
     await page.waitForTimeout(700);
 
     const images = await page.evaluate(() =>
@@ -103,15 +104,15 @@ const server = http.createServer((req, res) => {
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
     }));
 
-    // 交互冒烟：点第 2 个圆点后，视图名应从「今天」变「趋势」
-    await page.locator('#viewDots .dot').nth(1).click();
+    // 交互冒烟：点第 2 个 tab 后，aria-selected 应移到下标 1、图注应从「今天」变「趋势」
+    await page.locator('#seg [role="tab"]').nth(1).click();
     await page.waitForTimeout(1200);
     const switchOk = await page.evaluate(() => ({
-      activeIndex: Array.from(document.querySelectorAll("#viewDots .dot"))
-        .findIndex((d) => d.getAttribute("aria-current") === "true"),
-      caption: document.getElementById("viewName").textContent.trim(),
+      activeIndex: Array.from(document.querySelectorAll('#seg [role="tab"]'))
+        .findIndex((t) => t.getAttribute("aria-selected") === "true"),
+      caption: document.getElementById("shotCap").textContent.trim(),
     }));
-    await page.locator('#viewDots .dot').nth(0).click();
+    await page.locator('#seg [role="tab"]').nth(0).click();
     await page.waitForTimeout(1200);
 
     await page.evaluate(() => window.scrollTo(0, 0));

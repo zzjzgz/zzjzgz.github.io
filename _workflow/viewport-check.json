@@ -1,55 +1,55 @@
 {
-  "capturedAt": "2026-12-01T03:48:56.705Z",
+  "capturedAt": "2026-12-02T03:26:35.704Z",
   "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "report": [
     {
       "viewport": "1366x768",
       "file": "1366x768.png",
-      "bytes": 540820,
+      "bytes": 302902,
       "overflow": {
         "scrollWidth": 1366,
         "innerWidth": 1366,
         "overflow": false
       },
-      "imagesLoaded": 4,
-      "imagesTotal": 4,
+      "imagesLoaded": 5,
+      "imagesTotal": 5,
       "switch": {
         "activeIndex": 1,
-        "caption": "趋势"
+        "caption": "趋势 · 按日与按周的变化"
       },
       "pageErrors": []
     },
     {
       "viewport": "1440x900",
       "file": "1440x900.png",
-      "bytes": 547326,
+      "bytes": 304284,
       "overflow": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": false
       },
-      "imagesLoaded": 4,
-      "imagesTotal": 4,
+      "imagesLoaded": 5,
+      "imagesTotal": 5,
       "switch": {
         "activeIndex": 1,
-        "caption": "趋势"
+        "caption": "趋势 · 按日与按周的变化"
       },
       "pageErrors": []
     },
     {
       "viewport": "1920x1080",
       "file": "1920x1080.png",
-      "bytes": 557538,
+      "bytes": 316135,
       "overflow": {
         "scrollWidth": 1920,
         "innerWidth": 1920,
         "overflow": false
       },
-      "imagesLoaded": 4,
-      "imagesTotal": 4,
+      "imagesLoaded": 5,
+      "imagesTotal": 5,
       "switch": {
         "activeIndex": 1,
-        "caption": "趋势"
+        "caption": "趋势 · 按日与按周的变化"
       },
       "pageErrors": []
     }
